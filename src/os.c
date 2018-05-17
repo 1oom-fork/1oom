@@ -218,6 +218,14 @@ const char *os_get_fname_save(char *buf, int buflen, int savei/*1..9*/)
     return NULL;
 }
 
+const char *os_get_fname_log(char *buf, int buflen)
+{
+    if (buf) {
+        snprintf(buf, buflen, "1oom_log.txt");
+    }
+    return buf;
+}
+
 uint32_t os_get_time_us(void)
 {
 #if defined(IS_WINDOWS)

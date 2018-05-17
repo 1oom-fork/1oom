@@ -22,6 +22,7 @@ int opt_music_volume = 64;
 int opt_sfx_volume = 100;
 int opt_audiorate = 48000;
 int opt_audioslice_ms = 50;
+const char *opt_logfile_path = NULL;
 #ifdef HAVE_SAMPLERATE
 bool opt_use_libsamplerate = true;
 int opt_libsamplerate_scale = 65;
@@ -51,6 +52,12 @@ int options_set_int_var(char **argv, void *var)
 int options_set_str_var(char **argv, void *var)
 {
     *(const char **)var = argv[1];
+    return 0;
+}
+
+int options_empty_str_var(char **argv, void *var)
+{
+    *(const char **)var = "";
     return 0;
 }
 
@@ -89,6 +96,12 @@ static const struct cmdline_options_s cmdline_options_early[] = {
     { "-?", 0,
       show_usage, NULL,
       NULL, "Show command line options" },
+    { "-log", 1,
+      options_set_str_var, (void *)&opt_logfile_path,
+      "FILE.TXT", "Set log filename" },
+    { "-nolog", 0,
+      options_empty_str_var, (void *)&opt_logfile_path,
+      NULL, "Do not create a log file" },
     { "-user", 1,
       options_set_userdir, NULL,
       "PATH", "Set user directory" },
