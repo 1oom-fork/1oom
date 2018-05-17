@@ -45,6 +45,15 @@ Android (Termux-X11)
 You will need to install and configure Termux and Termux-X11 for Android.
 The 1oom build process is not much different from building the Unix version.
 
+Android (DOS)
+----------------
+
+1oom for DOS requires the following:
+- DOSBox application, such as Magic DOSBox
+- CWSDPMI extension
+
+To compile 1oom for DOS you will need [i586 djgpp toolchain](https://github.com/andrewwutw/build-djgpp.git) and [Allegro4](https://github.com/1oom-fork/allegro4).
+
 
 Configuration
 =============
