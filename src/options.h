@@ -10,6 +10,7 @@ extern int opt_music_volume;
 extern int opt_sfx_volume;
 extern int opt_audiorate;
 extern int opt_audioslice_ms;
+extern const char *opt_logfile_path;
 #ifdef HAVE_SAMPLERATE
 extern bool opt_use_libsamplerate;
 extern int opt_libsamplerate_scale;
@@ -29,6 +30,7 @@ extern int options_enable_bool_var(char **argv, void *var);
 extern int options_disable_bool_var(char **argv, void *var);
 extern int options_set_int_var(char **argv, void *var);
 extern int options_set_str_var(char **argv, void *var);
+extern int options_empty_str_var(char **argv, void *var);
 
 extern int options_parse_early(int argc, char **argv);
 extern int options_parse(int argc, char **argv);
