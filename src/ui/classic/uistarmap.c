@@ -23,6 +23,7 @@
 #include "uidraw.h"
 #include "uidefs.h"
 #include "uidelay.h"
+#include "uifix.h"
 #include "uihelp.h"
 #include "uiobj.h"
 #include "uisound.h"
