@@ -39,6 +39,7 @@ static void game_battle_item_from_parsed(struct battle_item_s *b, const shippars
     COPY_PROP(b, sp, look);
     COPY_PROP(b, sp, pulsar);
     COPY_PROP(b, sp, stream);
+    COPY_PROP(b, sp, pshield);
     COPY_PROP(b, sp, sbmask);
     COPY_PROP(b, sp, extrarange);
     COPY_PROP(b, sp, num);
@@ -59,6 +60,7 @@ static void game_battle_item_from_parsed(struct battle_item_s *b, const shippars
     COPY_BOOL_TO_INT(b, warpdis, WARPDIS);
     COPY_BOOL_TO_INT(b, technull, TECHNULL);
     COPY_BOOL_TO_INT(b, repulsor, REPULSOR);
+    COPY_BOOL_TO_INT(b, cloak, CLOAK);
 }
 
 static void game_battle_item_add(struct battle_s *bt, const shipparsed_t *sp, battle_side_i_t side)
@@ -109,12 +111,14 @@ static void game_battle_post(struct game_s *g, int loser, int winner, uint8_t fr
         mi = loser - PLAYER_NUM;
         switch (mi) {
             case MONSTER_CRYSTAL:
-                g->evn.crystal.exists = false;
-                g->evn.crystal.killer = winner;
+                if (g->evn.crystal.exists) {
+                    g->evn.crystal.killer = winner;
+                }
                 break;
             case MONSTER_AMOEBA:
-                g->evn.amoeba.exists = false;
-                g->evn.amoeba.killer = winner;
+                if (g->evn.amoeba.exists) {
+                    g->evn.amoeba.killer = winner;
+                }
                 break;
             case MONSTER_GUARDIAN:
                 g->evn.have_guardian = false;

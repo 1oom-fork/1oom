@@ -380,8 +380,8 @@ void game_event_new(struct game_s *g)
             g->evn.e15_player = player;
             break;
         case GAME_EVENT_16:
-            g->evn.have_e13 = true;
-            g->evn.e13_planet_i = planet;
+            g->evn.have_e16 = true;
+            g->evn.e16_planet_i = planet;
             break;
         default:
             break;
@@ -707,6 +707,7 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                 e2->trade_percent[p1] = (e2->trade_percent[p1] * (100 - setback)) / 100;
             }
         }
+        ns.type = GAME_NEWS_08;
         switch (g->evn.have_pirates) {
             case 1:
                 ns.subtype = 0;
@@ -851,9 +852,9 @@ bool game_event_run(struct game_s *g, struct game_end_s *ge)
                         }
                     }
                 }
+            } else {
+                --m->counter;
             }
-            /*10712*/
-            --m->counter;
             switch (m->exists) {
                 case 1:
                     ns.subtype = 0;
