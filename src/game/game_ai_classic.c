@@ -87,7 +87,7 @@ static void game_ai_classic_turn_p1_send_scout(struct game_s *g, struct ai_turn_
                 }
             }
         }
-        if (1
+        if (0
           || BOOLVEC_IS1(p->explored, pi)
           || (!p->within_frange[pi])
           || ((g->year >= 150) && (g->evn.planet_orion_i == i))
@@ -211,13 +211,12 @@ static uint8_t game_ai_classic_turn_p1_sub2_find_planet(struct game_s *g, struct
     for (int i = 0; i < g->galaxy_stars; ++i) {
         const planet_t *p = &(g->planet[i]);
         if (p->owner == pi) {
-            /* BUG? this defense test for "!= 1" seems quite weird */
             uint32_t defense;
             defense = p->missile_bases ? 1 : 0;
             for (int j = 0; (j < e->shipdesigns_num) && (defense == 0); ++j) {
                 defense += e->orbit[i].ships[j];
             }
-            if (defense != 1) {
+            if (defense == 1) {
                 int dist;
                 dist = util_math_dist_fast(p->x, p->y, x, y);
                 if (dist < mindist) {
@@ -266,7 +265,7 @@ static void game_ai_classic_turn_p1_sub2(struct game_s *g, struct ai_turn_p1_s *
                 }
             }
             v8 = e->relation1[pi2];
-            SETMAX(v8, 0);
+            SETMIN(v8, 0);
             if (vc != 0) {
                 ait->tbl_hmm7[vc] += v8;
             } else {
@@ -333,7 +332,7 @@ static shipcount_t game_ai_classic_turn_p1_sub3(struct game_s *g, struct ai_turn
       || ((shipi = e->shipi_colony) == -1)
       || (e->total_production_bc == 0)
       || ((shipn = srd->shipcount[shipi]) > 3)
-      || ((planeti = ait->tbl_hmm10[rnd_0_nm1(ait->hmm8, &g->seed)]) == -1)
+      || ((planeti = ait->tbl_hmm10[rnd_0_nm1(ait->hmm8, &g->seed)]) == PLANET_NONE)
     ) {
         return 0;
     }
@@ -366,6 +365,7 @@ static void game_turn_fleet_send(struct game_s *g, struct ai_turn_p1_s *ait, pla
     ait->tbl_hmm7[from] = 0;
     if (g->enroute_num == FLEET_ENROUTE_MAX) {
         log_warning("fleet enroute table (size %i) full, could not leave orbit!\n", FLEET_ENROUTE_MAX);
+        return;
     }
     pf = &(g->planet[from]);
     pt = &(g->planet[dest]);
@@ -401,6 +401,7 @@ static void game_turn_fleet_send(struct game_s *g, struct ai_turn_p1_s *ait, pla
         r->owner = pi;
         r->x = pf->x;
         r->y = pf->y;
+        ++g->enroute_num;
     }
     for (int i = 0; i < NUM_SHIPDESIGNS; ++i) {
         o->ships[i] = 0;    /* BUG ships removed even if they were not sent due to range == 2 && !reserve_fuel */
@@ -785,7 +786,7 @@ static void game_ai_classic_turn_p1_sub9(struct game_s *g, struct ai_turn_p1_s *
         have_orbit = false;
         if (1
           && (p->owner != PLAYER_NONE) && (p->owner != pi)
-          && (IS_AI(g, p->owner) || (g->evn.hmm28e[p->owner][pi] < 0)) /* FIXME or <= 0 ? */
+          && (IS_AI(g, p->owner) || (g->evn.hmm28e[p->owner][pi] <= 0))
           && (e->treaty[p->owner] != TREATY_ALLIANCE)
           && (e->have_colony_for <= p->type)
         ) {
@@ -896,7 +897,7 @@ static void game_ai_classic_turn_p1_sub11(struct game_s *g, player_id_t pi)
             uint32_t v;
             planet_t *p;
             p = &(g->planet[i]);
-            p->slider[PLANET_SLIDER_SHIP] = p->slider[PLANET_SLIDER_DEF] + p->slider[PLANET_SLIDER_IND] + p->slider[PLANET_SLIDER_TECH];
+            p->slider[PLANET_SLIDER_SHIP] += p->slider[PLANET_SLIDER_DEF] + p->slider[PLANET_SLIDER_IND] + p->slider[PLANET_SLIDER_TECH];
             p->slider[PLANET_SLIDER_DEF] = 0;
             p->slider[PLANET_SLIDER_IND] = 0;
             p->slider[PLANET_SLIDER_TECH] = 0;
@@ -1242,7 +1243,7 @@ static void game_ai_classic_design_ship_sub1(struct game_s *g, struct ai_turn_p2
         const int tbl_chance[SHIP_HULL_NUM] = { 1, 2, 4, 8 };
         int v;
         v = game_design_build_tbl_fit_armor(g, &ait->gd, tbl_have);
-        if ((rnd_1_n(100, &g->seed) > tbl_chance[hull]) && ((v & 1) == 1)) {
+        if ((rnd_1_n(100, &g->seed) <= tbl_chance[hull]) && ((v & 1) == 1)) {
             /* NOP */
         } else {
             v &= ~1;
@@ -1296,7 +1297,7 @@ static void game_ai_classic_design_ship_sub1(struct game_s *g, struct ai_turn_p2
         sd->jammer = find_havebuf_item(tbl_have, v);
     }
     /* BUG? no update_engines */
-    if (0) {
+    {
         int v;
         ship_special_t st;
         st = SHIP_SPECIAL_NONE;
@@ -1422,7 +1423,7 @@ again:
         SETMIN(v, 11);
         ait->hull = tbl_hull[v];
     } else {
-        ait->hull = SHIP_HULL_SMALL;
+        ait->hull = SHIP_HULL_LARGE;
     }
     ait->shiplook = game_ai_classic_design_ship_get_look(g, pi, ait->hull);
     sd->wpnn[0] = 0;
@@ -1481,9 +1482,9 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
     int num_non0 = 0;
     ait->have_pulsar = false;
     ait->have_repulwarp = false;
-    for (int i = 0; i < e->shipdesigns_num; ++i) {
-        ship_special_t *ss = &(sd[i].special[0]);
-        for (int j = 0; j < SHIP_SPECIAL_NUM; ++j) {
+    for (int i = 0; i < g->eto[PLAYER_0].shipdesigns_num; ++i) {
+        ship_special_t *ss = &(g->srd[PLAYER_0].design[i].special[0]);
+        for (int j = 0; j < SPECIAL_SLOT_NUM; ++j) {
             ship_special_t s;
             s = ss[j];
             if ((s == SHIP_SPECIAL_ENERGY_PULSAR) || (s == SHIP_SPECIAL_IONIC_PULSAR)) {
@@ -1503,7 +1504,7 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
         if (srd->shipcount[i] != 0) {
             ++num_non0;
         }
-        for (int j = 0; j < SHIP_SPECIAL_NUM; ++j) {
+        for (int j = 0; j < SPECIAL_SLOT_NUM; ++j) {
             ship_special_t s;
             s = ss[j];
             if ((s >= SHIP_SPECIAL_STANDARD_COLONY_BASE) || (s <= SHIP_SPECIAL_RADIATED_COLONY_BASE)) {
@@ -1570,7 +1571,7 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
     }
     for (int i = 0; i < e->shipdesigns_num; ++i) {
         ship_special_t *ss = &(sd[i].special[0]);
-        for (int j = 0; j < SHIP_SPECIAL_NUM; ++j) {
+        for (int j = 0; j < SPECIAL_SLOT_NUM; ++j) {
             ship_special_t s;
             s = ss[j];
             if ((s >= SHIP_SPECIAL_STANDARD_COLONY_BASE) || (s <= SHIP_SPECIAL_RADIATED_COLONY_BASE)) {
@@ -1591,8 +1592,8 @@ static void game_ai_classic_turn_p2_do(struct game_s *g, player_id_t pi)
                 tbl_year[i] = 0;
             }
         }
-        for (int i = 0; i < NUM_SHIPDESIGNS - 1; ++i) {
-            for (int j = 0; j < NUM_SHIPDESIGNS - 1; ++j) {
+        for (int j = 0; j < NUM_SHIPDESIGNS - 1; ++j) {
+            for (int i = 0; i < NUM_SHIPDESIGNS - 1; ++i) {
                 uint16_t y1, y;
                 y1 = tbl_year[i + 1];
                 y = tbl_year[i];
@@ -1645,7 +1646,7 @@ static void game_ai_classic_turn_p3_sub1(struct game_s *g, player_id_t pi)
             if (e->treaty[pi2] >= TREATY_WAR) {
                 e->spymode_next[pi2] = SPYMODE_SABOTAGE;
             } else if (e->spymode_next[pi2] == SPYMODE_HIDE) {
-                if ((e->race == RACE_DARLOK) || rnd_0_nm1(0, &g->seed)) {
+                if ((e->race == RACE_DARLOK) || rnd_0_nm1(2, &g->seed)) {
                     if (rnd_1_n(200, &g->seed) > (e->relation1[pi2] * 2 + 200)) {
                         e->spymode_next[pi2] = SPYMODE_ESPIONAGE;
                     }
@@ -1716,7 +1717,7 @@ static void game_ai_classic_turn_p3(struct game_s *g)
                         sl[PLANET_SLIDER_IND] = 10;
                     }
                     if (sl[PLANET_SLIDER_ECO] < 71) {
-                        sl[PLANET_SLIDER_IND] = 25;
+                        sl[PLANET_SLIDER_TECH] = 25;
                     }
                     if (p->pop < ((p->max_pop3 * 3) / 4)) {
                         sl[PLANET_SLIDER_IND] = 50;
@@ -2464,13 +2465,13 @@ static int game_battle_ai_target1_sub2(struct battle_s *bt, int target_i)
     for (int i = 1; i < 10; ++i) {
         int weight;
         weight = 0;
-        if ((b->blackhole > 0) && (i > 1)) {
+        if ((b->blackhole > 0) && (i <= 1)) {
             weight += 2000;
         }
-        if ((b->stasis == 1) && (i > 1)) {
+        if ((b->stasis == 1) && (i <= 1)) {
             weight += 2000;
         }
-        if ((b->pulsar == 1) && (i > 1)) {
+        if ((b->pulsar == 1) && (i <= 1)) {
             int v;
             v = (6 - bd->absorb) * bd->num;
             if (v > 0) {
@@ -2478,7 +2479,7 @@ static int game_battle_ai_target1_sub2(struct battle_s *bt, int target_i)
             }
         }
         /*5aadf*/
-        if ((b->pulsar == 2) && (i > 1)) {
+        if ((b->pulsar == 2) && (i <= 1)) {
             int v;
             v = (16 - bd->absorb) * bd->num;
             if (v > 0) {
@@ -2512,10 +2513,12 @@ static int game_battle_ai_target1_sub2(struct battle_s *bt, int target_i)
             }
             range = (itemi == 0/*planet*/) ? 12 : 0;
             if ((w->damagemax != w->damagemin) && (!w->is_bomb)) {
-                range += b->extrarange;
+                range = b->extrarange;
             } else if (!w->is_bomb) {
                 game_battle_ai_range_hmm1(bt, target_i);
                 range = b->maxrange;
+            }
+            {
                 if (((w->range + range) >= i) && (b->wpn[j].numshots != 0) && ((!w->damagefade) || (i == 1))) {
                     int dmg;
                     dmg = (w->damagemax / damagediv - bd->absorb / absorbdiv) * w->damagemul * b->wpn[j].n * w->numfire;
@@ -3019,12 +3022,12 @@ static bool game_ai_classic_bomb(struct game_s *g, player_id_t player, uint8_t p
 {
     bool flag_do_bomb;
     const planet_t *p = &(g->planet[planet]);
-    if (g->eto[player].race != RACE_BULRATHI) {
+    if (g->eto[player].race == RACE_BULRATHI) {
         pop_inbound += pop_inbound / 5;
     }
     flag_do_bomb = (p->pop > pop_inbound);
-    if (IS_HUMAN(g, p->owner)) { /* FIXME check multiplayer */
-        if (g->evn.hmm28e[p->owner][player] > 0) { /* FIXME check index order */
+    if (IS_HUMAN(g, p->owner)) {
+        if (g->evn.hmm28e[p->owner][player] > 0) {
             flag_do_bomb = false;
         }
     }
@@ -3214,7 +3217,11 @@ static void game_ai_classic_turn_diplo_p1(struct game_s *g)
                     game_diplo_set_treaty(g, p1, p2, TREATY_NONAGGRESSION);
                 } else {
                     if ((e1->hmm0c0[p2] + 80) < v) {
-                        struct spy_esp_s s;
+                        struct spy_esp_s s = {0};
+                        /* HACK
+                            MOO1 does field = s.tbl_field[0] and tech = s.tbl_tech2[0] but neither is set by game_spy_esp_sub2.
+                            MOO1 uses global variables for the tables; the values are from some previous spy call (possibly ground combat tech steal).
+                        */
                         tech_field_t field[2];
                         int num[2];
                         uint8_t tech[2];
@@ -3285,7 +3292,7 @@ static void game_ai_classic_turn_diplo_p2_sub1(struct game_s *g, player_id_t p1,
     empiretechorbit_t *e1 = &(g->eto[p1]);
     empiretechorbit_t *e2 = &(g->eto[p2]);
     int v, v4;
-    if (BOOLVEC_IS1(e1->within_frange, p2) || (e1->treaty[p2] >= TREATY_WAR)) { /* WASBUG? MOO1 also tests for "|| (e1->diplo_val == 0)" ; note the missing [p2] */
+    if (BOOLVEC_IS0(e1->within_frange, p2) || (e1->treaty[p2] >= TREATY_WAR)) { /* WASBUG? MOO1 also tests for "|| (e1->diplo_val == 0)" ; note the missing [p2] */
         e1->diplo_type[p2] = 0;
         return;
     }
@@ -3486,7 +3493,7 @@ static void game_ai_classic_turn_diplo_p2_sub3(struct game_s *g, player_id_t p1,
     empiretechorbit_t *e1 = &(g->eto[p1]);
     empiretechorbit_t *e2 = &(g->eto[p2]);
     int v;
-    if (BOOLVEC_IS1(e1->within_frange, p2)) { /* WASBUG? MOO1 also tests for "|| (e1->diplo_val == 0)" ; note the missing [p2] */
+    if (BOOLVEC_IS0(e1->within_frange, p2)) { /* WASBUG? MOO1 also tests for "|| (e1->diplo_val == 0)" ; note the missing [p2] */
         e1->diplo_type[p2] = 0;
         return;
     }
