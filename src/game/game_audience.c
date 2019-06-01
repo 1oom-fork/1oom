@@ -82,7 +82,7 @@ static void game_audience_str_append_offer(const struct game_s *g, char *buf, te
     }
 }
 
-static const char *game_audience_get_str1(struct audience_s *au)
+static const char *game_audience_get_diplo_msg(struct audience_s *au)
 {
     struct game_s *g = au->g;
     uint8_t dtype = au->dtype;
@@ -241,7 +241,7 @@ static int16_t game_audience_sub3(struct audience_s *au)
     empiretechorbit_t *eh = &(g->eto[ph]);
     int len;
     int16_t selected = 0, seldef;
-    game_audience_get_str1(au);
+    game_audience_get_diplo_msg(au);
     cbuf[0] = '0';
     for (int i = 0; i < AUDIENCE_STR_MAX; ++i) {
         au->strtbl[i] = 0;
@@ -384,7 +384,7 @@ static void game_audience_set_dtype(struct audience_s *au, uint8_t dtype, int a2
         }
     }
     g->gaux->diplo_d0_rval = -1;
-    game_audience_get_str1(au);
+    game_audience_get_diplo_msg(au);
     ui_audience_show3(au);
 }
 
@@ -1135,7 +1135,7 @@ static void game_audience_do(struct audience_s *au)
     int16_t selected;
     if ((au->mode == 0) || (au->mode == 1) || (au->mode == 2)) {
         g->gaux->diplo_d0_rval = -1;
-        game_audience_get_str1(au);
+        game_audience_get_diplo_msg(au);
         ui_audience_show1(au);
     }
     switch (au->mode) {
