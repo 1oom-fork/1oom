@@ -5,6 +5,7 @@
 
 extern bool hw_opt_borderless;
 extern bool hw_opt_int_scaling;
+extern bool hw_opt_smooth_pixel_scaling;
 extern bool hw_opt_vsync;
 
 #endif
