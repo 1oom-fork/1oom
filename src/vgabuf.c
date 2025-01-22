@@ -18,7 +18,7 @@
 /* buffers used by UI */
 static uint8_t vgabuf[NUM_VIDEOBUF * VGABUF_SIZE_INTERNAL] = {0};
 static int16_t vga_page = 0;
-static uint8_t *vgabuf_seg = &(vgabuf[0]);
+struct vgabuf_s vgabuf_seg = {&(vgabuf[0]), VGABUF_RECT, VGABUF_W};
 
 static inline uint8_t *vgabuf_get_i(int16_t i)
 {
@@ -116,14 +116,24 @@ static void vgabuf_draw_line_limit_do(int16_t x0, int16_t y0, int16_t x1, int16_
 
 /* -------------------------------------------------------------------------- */
 
+void vgabuf_select(uint8_t *buf, int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t pitch)
+{
+    vgabuf_seg.buf = buf;
+    vgabuf_seg.x0 = x0;
+    vgabuf_seg.y0 = y0;
+    vgabuf_seg.x1 = x1;
+    vgabuf_seg.y1 = y1;
+    vgabuf_seg.pitch = pitch;
+}
+
 void vgabuf_select_back(void)
 {
-    vgabuf_seg = vgabuf_get_back();
+    vgabuf_select(vgabuf_get_back(), VGABUF_RECT, VGABUF_W);
 }
 
 void vgabuf_select_front(void)
 {
-    vgabuf_seg = vgabuf_get_front();
+    vgabuf_select(vgabuf_get_front(), VGABUF_RECT, VGABUF_W);
 }
 
 void vgabuf_flip(void)
@@ -135,7 +145,7 @@ void vgabuf_flip(void)
 
 uint8_t *vgabuf_get(void)
 {
-    return vgabuf_seg;
+    return vgabuf_seg.buf;
 }
 
 uint8_t *vgabuf_get_back(void)
@@ -448,8 +458,8 @@ void vgabuf_limits_set(int16_t x0, int16_t y0, int16_t x1, int16_t y1)
 
 void vgabuf_limits_set_all(void)
 {
-    vgabuf_limits_minx = 0;
-    vgabuf_limits_miny = 0;
-    vgabuf_limits_maxx = VGABUF_W - 1;
-    vgabuf_limits_maxy = VGABUF_H - 1;
+    vgabuf_limits_minx = vgabuf_seg.x0;
+    vgabuf_limits_miny = vgabuf_seg.y0;
+    vgabuf_limits_maxx = vgabuf_seg.x1;
+    vgabuf_limits_maxy = vgabuf_seg.y1;
 }
