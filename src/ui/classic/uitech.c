@@ -21,6 +21,7 @@
 #include "uidelay.h"
 #include "uidefs.h"
 #include "uidraw.h"
+#include "uifix.h"
 #include "uiobj.h"
 #include "uipal.h"
 #include "uisound.h"
@@ -377,7 +378,11 @@ void ui_tech(struct game_s *g, player_id_t active_player)
             oi_tbl_field[3] = uiobj_add_mousearea(5, 19, 54, 31, MOO_KEY_UNKNOWN, -1);
             oi_tbl_field[4] = uiobj_add_mousearea(55, 19, 108, 31, MOO_KEY_UNKNOWN, -1);
             oi_tbl_field[5] = uiobj_add_mousearea(109, 19, 161, 31, MOO_KEY_UNKNOWN, -1);
-            oi_equals = uiobj_add_inputkey(MOO_KEY_EQUALS);
+            if (ui_qol_extra_buttons) {
+                oi_equals = uiobj_add_mousearea(225, 8, 280, 17, MOO_KEY_EQUALS, -1);
+            } else {
+                oi_equals = uiobj_add_inputkey(MOO_KEY_EQUALS);
+            }
             for (tech_field_t i = TECH_FIELD_COMPUTER; i < TECH_FIELD_NUM; ++i) {
                 int y;
                 y = i * 21 + 22;
