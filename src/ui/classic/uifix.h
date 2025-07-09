@@ -27,6 +27,9 @@ extern bool ui_fix_starmap_background;
 /* Fix out of range msg with 6 ships. */
 extern bool ui_fix_starmap_oor_msg;
 
+/* Fix displayed tech complete 1/2 probability. */
+extern bool ui_fix_tech_complete_probability;
+
 /* Allow navigation through objects with assigned hotkeys using the cursor keys. */
 extern bool ui_qol_cursor_nav_all_obj;
 
