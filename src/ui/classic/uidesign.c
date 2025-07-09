@@ -25,6 +25,7 @@
 #include "uidelay.h"
 #include "uidefs.h"
 #include "uidraw.h"
+#include "uifix.h"
 #include "uiobj.h"
 #include "uipal.h"
 #include "uisound.h"
@@ -325,7 +326,7 @@ static void design_init_ois(struct design_data_s *d)
     for (int i = 0; i < WEAPON_SLOT_NUM; ++i) {
         d->oi_tbl_weap_dn[i] = uiobj_add_t2(59, i * 10 + 74, "", ui_data.gfx.design.count_dn, &d->flag_tbl_weap_dn[i], MOO_KEY_UNKNOWN, -1);
         d->oi_tbl_weap_up[i] = uiobj_add_t2(59, i * 10 + 69, "", ui_data.gfx.design.count_up, &d->flag_tbl_weap_up[i], MOO_KEY_UNKNOWN, -1);
-        d->oi_tbl_weap[i] = uiobj_add_mousearea(16, i * 10 + 70, 305, i * 10 + 77, MOO_KEY_UNKNOWN, -1);
+        d->oi_tbl_weap[i] = uiobj_add_mousearea(16, i * 10 + 70, ui_qol_design_weap_buttons ? 55 : 305, i * 10 + 77, MOO_KEY_UNKNOWN, -1);
     }
     for (int i = 0; i < SPECIAL_SLOT_NUM; ++i) {
         d->oi_tbl_spec[i] = uiobj_add_mousearea(17, 115 + i * 10, 305, 123 + i * 10, MOO_KEY_UNKNOWN, -1);
