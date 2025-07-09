@@ -23,6 +23,7 @@
 #include "uidraw.h"
 #include "uidefs.h"
 #include "uidelay.h"
+#include "uifix.h"
 #include "uihelp.h"
 #include "uiobj.h"
 #include "uisound.h"
@@ -79,9 +80,9 @@ static void ui_starmap_fill_oi_slider(struct starmap_data_s *d)
             int y0;
             y0 = 81 + i * 11;
             if (!p->slider_lock[i]) {
-                d->sm.oi_tbl_slider[i] = uiobj_add_slider(253, y0 + 3, 0, 100, 0, 100, 25, 9, &p->slider[i], MOO_KEY_UNKNOWN, -1);
-                d->sm.oi_tbl_slider_minus[i] = uiobj_add_mousearea(247, y0 + 1, 251, y0 + 8, MOO_KEY_UNKNOWN, -1);
-                d->sm.oi_tbl_slider_plus[i] = uiobj_add_mousearea(280, y0 + 1, 283, y0 + 8, MOO_KEY_UNKNOWN, -1);
+                d->sm.oi_tbl_slider[i] = uiobj_add_slider(253, y0 + (ui_fix_slider_pos ? 1 : 3), 0, 100, 0, 100, 25, 9, &p->slider[i], MOO_KEY_UNKNOWN, -1);
+                d->sm.oi_tbl_slider_minus[i] = uiobj_add_mousearea(247, y0 + 1, 251, y0 + (ui_fix_slider_pos ? 10 : 8), MOO_KEY_UNKNOWN, -1);
+                d->sm.oi_tbl_slider_plus[i] = uiobj_add_mousearea(280, y0 + 1, (ui_fix_slider_pos ? 284 : 283), y0 + (ui_fix_slider_pos ? 10 : 8), MOO_KEY_UNKNOWN, -1);
             }
             d->sm.oi_tbl_slider_lock[i] = uiobj_add_mousearea(226, y0, 245, y0 + 9, MOO_KEY_UNKNOWN, -1);
         }
@@ -637,6 +638,8 @@ void ui_starmap_do(struct game_s *g, player_id_t active_player)
             if (p->owner == active_player) {
                 oi_starview2 = uiobj_add_mousearea(227, 24, 310, 53, MOO_KEY_UNKNOWN, -1);
                 oi_shippic = uiobj_add_mousearea(228, 139, 275, 175, MOO_KEY_UNKNOWN, -1);
+            } else if (ui_qol_starmap_planet_pic && BOOLVEC_IS1(p->explored, active_player)) {
+                oi_starview2 = uiobj_add_mousearea(227, 24, 310, 53, MOO_KEY_UNKNOWN, -1);
             }
             ui_starmap_fill_oi_tbls(&d);
             {
@@ -671,6 +674,9 @@ void ui_starmap_do(struct game_s *g, player_id_t active_player)
                 } else {
                     ui_cursor_setup_area(2, &ui_cursor_area_tbl[3]);
                 }
+            }
+            if (ui_qol_starmap_no_qmark_cursor) {
+                ui_cursor_setup_area(2, &ui_cursor_area_tbl[3]);
             }
             if (g->evn.build_finished_num[active_player]) {
                 ui_cursor_setup_area(2, &ui_cursor_area_tbl[0]);
