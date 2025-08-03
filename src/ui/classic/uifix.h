@@ -36,6 +36,9 @@ extern bool ui_qol_cursor_nav_all_obj;
 /* Reduce the width of the weapon selection buttons. */
 extern bool ui_qol_design_weap_buttons;
 
+/* Allow use of additional key bindings when expected */
+extern bool ui_qol_extra_key_bindings;
+
 /* Map screen shows current year. */
 extern bool ui_qol_gmap_year;
 
