@@ -42,6 +42,9 @@ extern bool ui_qol_design_no_overlap;
 /* Add mouse areas for some hotkeys. */
 extern bool ui_qol_extra_buttons;
 
+/* Allow use of additional key bindings when expected */
+extern bool ui_qol_extra_key_bindings;
+
 /* Map screen shows current year. */
 extern bool ui_qol_gmap_year;
 
