@@ -23,6 +23,9 @@
 /* -------------------------------------------------------------------------- */
 
 const struct cmdline_options_s ui_cmdline_options[] = {
+    { "-uinodelay", 0,
+      options_disable_bool_var, (void *)&ui_delay_enabled,
+      NULL, "Disable UI delay" },
     { NULL, 0, NULL, NULL, NULL, NULL }
 };
 
