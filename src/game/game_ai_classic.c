@@ -553,7 +553,7 @@ static void game_ai_classic_turn_p1_sub5(struct game_s *g, struct ai_turn_p1_s *
 static void game_ai_classic_turn_p1_sub6(struct game_s *g, struct ai_turn_p1_s *ait, player_id_t pi)
 {
     empiretechorbit_t *e = &(g->eto[pi]);
-    int range = e->fuel_range * 15;
+    int range = e->fuel_range * 10;
     for (int i = 0; i < ait->hmm8; ++i) {
         uint8_t pfrom, pto, pto2;
         pto2 = PLANET_NONE;
@@ -1696,7 +1696,7 @@ static void game_ai_classic_turn_p3(struct game_s *g)
             tv0 = ai_p3_tbl_hmm1[ti][0];
             tv1 = tv0 + ai_p3_tbl_hmm1[ti][1];
             tv2 = tv1 + ai_p3_tbl_hmm1[ti][2];
-            tv3 = tv2 + ai_p3_tbl_hmm1[ti][2];
+            tv3 = tv2 + ai_p3_tbl_hmm1[ti][3];
             for (int i = 0; i < g->galaxy_stars; ++i) {
                 planet_t *p = &(g->planet[i]);
                 if (p->owner == pi) {
