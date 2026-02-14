@@ -494,6 +494,7 @@ static void game_ai_classic_turn_p1_send_colony_ships(struct game_s *g, struct a
                 }
             }
         }
+        /* In MOO1, there is a piece of dead code here. */
         if (mini != PLANET_NONE) {
             const planet_t *p2;
             p2 = &(g->planet[mini]);
