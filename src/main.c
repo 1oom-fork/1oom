@@ -10,6 +10,11 @@
 #include "os.h"
 #include "ui.h"
 
+#ifdef __MORPHOS__
+unsigned long __stack = 1024000;
+static const char *version __attribute__((used)) = "$VER: " PACKAGE_NAME " " PACKAGE_VERSION " (" __AMIGADATE__ ")";
+#endif
+
 /* -------------------------------------------------------------------------- */
 
 static int main_early_init(void)
