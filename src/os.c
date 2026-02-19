@@ -7,10 +7,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if defined(HAVE_SYS_STAT_H)
+#if defined(HAVE_SYS_STAT_H) || defined(__MORPHOS__)
 #include <sys/stat.h>
 #endif
-#if defined(HAVE_SYS_TIME_H)
+#if defined(HAVE_SYS_TIME_H) || defined(__MORPHOS__)
 #include <sys/time.h>
 #endif
 #ifdef IS_WINDOWS
@@ -70,6 +70,8 @@ static int os_make_path(const char *path)
 
 #ifdef IS_WINDOWS
 const char *idstr_os = "win32";
+#elif defined(__MORPHOS__)
+const char *idstr_os = "morphos";
 #else
 const char *idstr_os = "unix";
 #endif
@@ -100,7 +102,7 @@ void os_shutdown(void)
 const char **os_get_paths_data(void)
 {
     if (num_data_paths == 0) {
-#if !defined(IS_WINDOWS)
+#if !defined(IS_WINDOWS) && !defined(__MORPHOS__)
         const char *p;
 #endif
         int i = 0;
@@ -108,7 +110,7 @@ const char **os_get_paths_data(void)
         if (data_path) {
             all_data_paths[i++] = lib_stralloc(data_path);
         }
-#if !defined(IS_WINDOWS)
+#if !defined(IS_WINDOWS) && !defined(__MORPHOS__)
         p = getenv("XDG_DATA_HOME");
         if (p && (p[0] != '\0')) {
             all_data_paths[i++] = util_concat(p, "/1oom", NULL);
@@ -151,8 +153,13 @@ const char **os_get_paths_data(void)
         all_data_paths[i++] = lib_stralloc("/usr/share/1oom");
         all_data_paths[i++] = lib_stralloc("/usr/local/share/1oom");
 #endif
+#ifdef __MORPHOS__
+        all_data_paths[i++] = lib_stralloc("PROGDIR:data");
+        all_data_paths[i++] = lib_stralloc("PROGDIR:");
+#else
         all_data_paths[i++] = lib_stralloc("." FSDEV_DIR_SEP_STR "data");
         all_data_paths[i++] = lib_stralloc(".");
+#endif
         all_data_paths[i] = NULL;
         num_data_paths = i;
     }
@@ -187,6 +194,8 @@ const char *os_get_path_user(void)
     if (user_path == NULL) {
 #ifdef IS_WINDOWS
         user_path = lib_stralloc(".");
+#elif defined(__MORPHOS__)
+        user_path = lib_stralloc("PROGDIR:");
 #else
         const char *xdg_config_home = getenv("XDG_CONFIG_HOME");
         if ((xdg_config_home != NULL) && (xdg_config_home[0] != '\0')) {
