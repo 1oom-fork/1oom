@@ -2,6 +2,7 @@
 
 #include "comp.h"
 #include "hw.h"
+#include "lib.h"
 #include "vgabuf.h"
 #include "types.h"
 
@@ -119,8 +120,14 @@ static void vgabuf_draw_line_limit_do(int16_t x0, int16_t y0, int16_t x1, int16_
 int16_t vgabuf_scale = 1;
 
 bool vgabuf_hw_cursor_enabled = false;
+bool vgabuf_starmap_layer_enabled = false;
 
 /* -------------------------------------------------------------------------- */
+
+uint8_t *vgabuf_get_starmap(void)
+{
+    return vgabuf_get_i(2);
+}
 
 void vgabuf_select(uint8_t *buf, int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t pitch)
 {
@@ -140,6 +147,11 @@ void vgabuf_select_back(void)
 void vgabuf_select_front(void)
 {
     vgabuf_select(vgabuf_get_front(), VGABUF_RECT, VGABUF_W);
+}
+
+void vgabuf_select_starmap(void)
+{
+    vgabuf_select(vgabuf_get_starmap(), 0, 0, vgabuf_scale * VGABUF_W - 1, vgabuf_scale * VGABUF_H - 1, vgabuf_scale * 222);
 }
 
 void vgabuf_clear_hw_cursor(void)
