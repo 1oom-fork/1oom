@@ -30,6 +30,12 @@ const struct cmdline_options_s ui_cmdline_options[] = {
     { "-uifixandroid", 0,
       options_enable_bool_var, (void *)&ui_fix_android,
       NULL, "Fix Android (UI)" },
+    { "-uiscale", 0,
+      options_enable_bool_var, (void *)&ui_scale_enabled,
+      NULL, "Enable UI scaling" },
+    { "-nouiscale", 0,
+      options_disable_bool_var, (void *)&ui_scale_enabled,
+      NULL, "Disable UI scaling" },
     { "-uifixbugs", 0,
       options_enable_bool_var, (void *)&ui_fix_bugs,
       NULL, "Fix UI bugs" },
@@ -50,6 +56,7 @@ bool ui_fix_android = true;
 #else
 bool ui_fix_android = false;
 #endif
+bool ui_scale_enabled = true;
 bool ui_fix_bugs = false;
 bool ui_fix_qol = false;
 
@@ -320,6 +327,9 @@ int ui_late_init(void)
      || lbxpal_init()
     ) {
         return 1;
+    }
+    if (!vgabuf_set_scale(1)) {
+        ui_scale_enabled = false;
     }
     if (opt_audio_enabled) {
         uint32_t t0, t1;

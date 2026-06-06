@@ -29,14 +29,19 @@ extern struct vgabuf_s {
 extern int16_t vgabuf_scale;
 
 extern bool vgabuf_hw_cursor_enabled;
+extern bool vgabuf_starmap_layer_enabled;
 
 extern void vgabuf_select(uint8_t *buf, int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t pitch);
 extern void vgabuf_select_back(void);
 extern void vgabuf_select_front(void);
+extern void vgabuf_select_starmap(void);
+
 extern void vgabuf_flip(void);
 
 extern void vgabuf_clear_hw_cursor(void);
 extern uint8_t *vgabuf_get_hw_cursor(void);
+
+extern uint8_t *vgabuf_get_starmap(void);
 
 /* Return selected buffer. */
 extern uint8_t *vgabuf_get(void);
