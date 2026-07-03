@@ -3,6 +3,9 @@
 
 #include "types.h"
 
+#define MOUSE_SCREEN_W  VGABUF_W
+#define MOUSE_SCREEN_H  VGABUF_H
+
 #define MOUSE_BUTTON_MASK_LEFT  1
 #define MOUSE_BUTTON_MASK_RIGHT 2
 
