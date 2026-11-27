@@ -15,6 +15,8 @@
 /* -------------------------------------------------------------------------- */
 /* global options */
 
+bool opt_md5_check = true;
+
 bool opt_fullscreen = false;
 bool opt_aspect_ratio_correct = true;
 bool opt_force_sw = false;
@@ -125,6 +127,12 @@ static const struct cmdline_options_s cmdline_options_lbx[] = {
     { "-data", 1,
       options_set_datadir, NULL,
       "PATH", "Set data directory" },
+    { "-md5", 0,
+     options_enable_bool_var, (void *)&opt_md5_check,
+     NULL, "Enable md5 check" },
+    { "-nomd5", 0,
+     options_disable_bool_var, (void *)&opt_md5_check,
+     NULL, "Disable md5 check" },
     { NULL, 0, NULL, NULL, NULL, NULL }
 };
 
