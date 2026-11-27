@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+extern bool opt_md5_check;
+
 extern bool opt_fullscreen;
 extern bool opt_aspect_ratio_correct;
 extern bool opt_force_sw;
