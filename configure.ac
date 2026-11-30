@@ -15,7 +15,10 @@ AM_SILENT_RULES
 
 AC_CANONICAL_HOST
 
-AC_PROG_CC_C99
+m4_version_prereq([2.70],
+  [AC_PROG_CC],
+  [AC_PROG_CC_C99]
+)
 AC_PROG_CPP
 AM_PROG_AR
 AC_CHECK_TOOL(RANLIB, ranlib, :)
@@ -45,9 +48,6 @@ if test -z "$user_cflags" ; then
 
     dnl (If not on GCC, just keep the defaults, which are very conservative).
 fi
-
-dnl Check whether the options are OK.
-AC_PROG_CC_C99
 
 
 dnl - check common stuff
@@ -175,14 +175,10 @@ if test x"$enable_sdl1hw" != "xno"; then
         old_sdl_libs="$HW_SDL1_LIBS"
         HW_SDL1_LIBS="$HW_SDL1_LIBS -lSDL_mixer"
         LIBS="$old_LIBS $HW_SDL1_LIBS"
-
-        AC_TRY_LINK([#include "SDL_mixer.h"],
-                    [Mix_LoadMUS(0)],
-                    [AC_MSG_RESULT(yes);
-                     have_sdlmixer1=yes],
-                    [AC_MSG_RESULT(no);
-                     HW_SDL1_LIBS="$old_sdl_libs"])
-
+        AC_LINK_IFELSE(
+            [AC_LANG_PROGRAM([#include "SDL_mixer.h"], [Mix_LoadMUS(0)])],
+            [AC_MSG_RESULT(yes); have_sdlmixer1=yes],
+            [AC_MSG_RESULT(no); HW_SDL1_LIBS="$old_sdl_libs"])
         LIBS="$old_LIBS"
 
         if test x"$have_sdlmixer1" = "xyes"; then
@@ -197,14 +193,10 @@ if test x"$enable_sdl1hw" != "xno"; then
         old_sdl_libs="$HW_SDL1_LIBS"
         HW_SDL1_LIBS="$HW_SDL1_LIBS -lGL"
         LIBS="$old_LIBS $HW_SDL1_LIBS"
-
-        AC_TRY_LINK([#include <SDL_opengl.h>],
-                    [glViewport(1,2,3,4)],
-                    [AC_MSG_RESULT(yes);
-                     have_opengl_lib=yes],
-                    [AC_MSG_RESULT(no);
-                     HW_SDL1_LIBS="$old_sdl_libs"])
-
+        AC_LINK_IFELSE(
+            [AC_LANG_PROGRAM([#include <SDL_opengl.h>], [glViewport(1,2,3,4)])],
+            [AC_MSG_RESULT(yes); have_opengl_lib=yes],
+            [AC_MSG_RESULT(no); HW_SDL1_LIBS="$old_sdl_libs"])
         LIBS="$old_LIBS"
 
         if test x"$have_opengl_lib" != "xyes"; then
@@ -212,12 +204,10 @@ if test x"$enable_sdl1hw" != "xno"; then
             old_sdl_libs="$HW_SDL1_LIBS"
             HW_SDL1_LIBS="$HW_SDL1_LIBS -lopengl32"
             LIBS="$LIBS $HW_SDL1_LIBS"
-            AC_TRY_LINK([#include "SDL_opengl.h"],
-                        [glViewport(1,2,3,4)],
-                        [AC_MSG_RESULT(yes);
-                         have_opengl_lib=yes],
-                        [AC_MSG_RESULT(no);
-                         HW_SDL1_LIBS="$old_sdl_libs"])
+            AC_LINK_IFELSE(
+                [AC_LANG_PROGRAM([#include "SDL_opengl.h"], [glViewport(1,2,3,4)])],
+                [AC_MSG_RESULT(yes); have_opengl_lib=yes],
+                [AC_MSG_RESULT(no); HW_SDL1_LIBS="$old_sdl_libs"])
             LIBS="$old_LIBS"
         fi
 
@@ -231,16 +221,15 @@ if test x"$enable_sdl1hw" != "xno"; then
         old_sdl_libs="$HW_SDL1_LIBS"
         HW_SDL1_LIBS="$HW_SDL1_LIBS -lSDLmain -lSDL"
         LIBS="$LIBS $HW_SDL1_LIBS"
-        AC_TRY_LINK([#include "SDL_main.h"
+        AC_LINK_IFELSE(
+            [AC_LANG_PROGRAM([#include "SDL_main.h"
                      int main(int argc, char *argv[])
                      { return 0; }
                      #undef main
                      #define main something_else],
-                    [return 0;],
-                    [AC_MSG_RESULT(yes);
-                     have_sdlmain=yes],
-                    [AC_MSG_RESULT(no);
-                     HW_SDL1_LIBS="$old_sdl_libs"])
+                     [return 0;])],
+            [AC_MSG_RESULT(yes); have_sdlmain=yes],
+            [AC_MSG_RESULT(no); HW_SDL1_LIBS="$old_sdl_libs"])
         LIBS="$old_LIBS"
 
         if test x"$have_sdlmain" != "xyes"; then
@@ -248,16 +237,15 @@ if test x"$enable_sdl1hw" != "xno"; then
             old_sdl_libs="$HW_SDL1_LIBS"
             HW_SDL1_LIBS="$HW_SDL1_LIBS -lmingw32 -lSDLmain -lSDL"
             LIBS="$LIBS $HW_SDL1_LIBS"
-            AC_TRY_LINK([#include "SDL_main.h"
+            AC_LINK_IFELSE(
+                [AC_LANG_PROGRAM([#include "SDL_main.h"
                          int main(int argc, char *argv[])
                          { return 0; }
                          #undef main
                          #define main something_else],
-                        [return 0;],
-                        [AC_MSG_RESULT(yes);
-                         have_sdlmain=yes],
-                        [AC_MSG_RESULT(no);
-                         HW_SDL1_LIBS="$old_sdl_libs"])
+                         [return 0;])],
+                [AC_MSG_RESULT(yes); have_sdlmain=yes],
+                [AC_MSG_RESULT(no); HW_SDL1_LIBS="$old_sdl_libs"])
             LIBS="$old_LIBS"
         fi
 
