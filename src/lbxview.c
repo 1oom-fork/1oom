@@ -316,7 +316,7 @@ static void do_lbx_sound(uint32_t k)
                 hw_audio_sfx_play(0);
             }
         }
-        if (KBD_MOD_ONLY_SHIFT(k)) {
+        if (KBD_MOD_ONLY_ALT(k)) {
             uint8_t *sdata = NULL;
             uint32_t slen = 0;
             if (fmt_sfx_convert(cur_ptr, cur_len, &sdata, &slen, NULL, 48000, true)) {
@@ -334,7 +334,7 @@ static void do_lbx_sound(uint32_t k)
                 hw_audio_music_play(0);
             }
         }
-        if (KBD_MOD_ONLY_SHIFT(k)) {
+        if (KBD_MOD_ONLY_ALT(k)) {
             uint8_t *sdata = NULL;
             uint32_t slen = 0;
             bool loops = false;
