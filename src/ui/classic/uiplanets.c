@@ -369,7 +369,7 @@ again:
     uiobj_set_callback_and_delay(planets_draw_cb, &d, 2);
 
     uiobj_table_clear();
-    oi_alt_moola = uiobj_add_alt_str("moola");
+    oi_alt_moola = uiobj_add_alt_str("MOOLA");
 
     while (!flag_done) {
         int16_t oi;
