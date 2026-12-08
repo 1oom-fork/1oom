@@ -1051,7 +1051,9 @@ static uint32_t uiobj_handle_kbd(int16_t *oiptr)
     }
     oi = uiobj_kbd_hmm1 + 1;
     p = &uiobj_tbl[oi];
-    /*key = ucase(key)*/
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     goto loc_14417;
     loc_143cd:
     if ((p->type == 8) && KBD_MOD_ONLY_ALT(key) && (KBD_GET_KEY(key) == p->key)) {
@@ -1139,7 +1141,6 @@ static uint32_t uiobj_handle_kbd(int16_t *oiptr)
         oi2 = *oiptr;
         switch (KBD_GET_KEYMOD(key)) {
             case MOO_KEY_LEFT:
-            case MOO_KEY_KP4:
                 dirx = -1;
                 loc_14704:
                 if (KBD_GET_MOD(key) == 0) {
@@ -1147,30 +1148,27 @@ static uint32_t uiobj_handle_kbd(int16_t *oiptr)
                 }
                 break;
             case MOO_KEY_RIGHT:
-            case MOO_KEY_KP6:
                 dirx = 1;
                 goto loc_14704;
             case MOO_KEY_UP:
-            case MOO_KEY_KP8:
                 diry = -1;
                 goto loc_14704;
             case MOO_KEY_DOWN:
-            case MOO_KEY_KP2:
                 diry = 1;
                 goto loc_14704;
-            case MOO_KEY_KP7:
+            case MOO_KEY_LEFTUP:
                 dirx = -1;
                 diry = -1;
                 goto loc_14704;
-            case MOO_KEY_KP9:
+            case MOO_KEY_RIGHTUP:
                 dirx = 1;
                 diry = -1;
                 goto loc_14704;
-            case MOO_KEY_KP1:
+            case MOO_KEY_LEFTDOWN:
                 dirx = -1;
                 diry = 1;
                 goto loc_14704;
-            case MOO_KEY_KP3:
+            case MOO_KEY_RIGHTDOWN:
                 dirx = 1;
                 diry = 1;
                 goto loc_14704;
@@ -1394,12 +1392,12 @@ static int16_t uiobj_handle_input_sub0(void)
             }
         }
         /*loc_139f8*/
-        if ((KBD_GET_CHAR(key) == '+') || (KBD_GET_CHAR(key) == '-')) {
+        if ((KBD_GET_KEY(key) == MOO_KEY_PLUS) || (KBD_GET_KEY(key) == MOO_KEY_MINUS)) {
             oi = uiobj_find_obj_at_cursor();
             if (oi != 0) {
                 p = &uiobj_tbl[oi];
                 if (p->type == 6) {
-                    if (KBD_GET_CHAR(key) == '+') {
+                    if (KBD_GET_KEY(key) == MOO_KEY_PLUS) {
                         uiobj_slider_plus(p);
                     } else {
                         uiobj_slider_minus(p);
@@ -1589,6 +1587,9 @@ static void uiobj_add_t03_do(uint16_t x, uint16_t y, const char *str, uint8_t *l
     p->z0a = aa;
     p->t0.lbxdata = lbxdata;
     p->t0.indep = lbxgfx_get_indep(lbxdata);
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
 }
 
@@ -1843,6 +1844,9 @@ int16_t uiobj_add_t4(int x, int y, int w, char *buf, uint16_t buflen, uint8_t rc
     p->type = 4;
     p->z0a = z0a;
     p->vptr = 0;
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
     return UIOBJI_ALLOC();
 }
@@ -1862,6 +1866,9 @@ int16_t uiobj_add_slider(uint16_t x0, uint16_t y0, uint16_t vmin, uint16_t vmax,
     p->type = 6;
     p->z0a = aa;
     p->vptr = vptr;
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
     return UIOBJI_ALLOC();
 }
@@ -1876,6 +1883,9 @@ int16_t uiobj_add_mousearea(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, 
     p->type = 7;
     p->z0a = aa;
     p->vptr = 0;
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
     return UIOBJI_ALLOC();
 }
@@ -1907,6 +1917,9 @@ int16_t uiobj_add_inputkey(uint32_t key)
     p->type = 7;
     p->z0a = -1;
     p->vptr = 0;
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
     return UIOBJI_ALLOC();
 }
@@ -1960,6 +1973,9 @@ int16_t uiobj_add_ta(uint16_t x, uint16_t y, uint16_t w, const char *str, bool z
     p->type = 0xa;
     p->z0a = aa;
     p->vptr = vptr;
+    if ((KBD_GET_KEY(key) >= MOO_KEY_a) && (KBD_GET_KEY(key) <= MOO_KEY_z)) {
+        key -= MOO_KEY_a - MOO_KEY_A;
+    }
     p->key = key;
     return UIOBJI_ALLOC();
 }

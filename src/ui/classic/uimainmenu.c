@@ -92,7 +92,7 @@ static main_menu_action_t main_menu_do(struct main_menu_data_s *d)
     ui_draw_erase_buf();
     uiobj_finish_frame();
 
-    oi_tutor = uiobj_add_alt_str("tutor");
+    oi_tutor = uiobj_add_alt_str("TUTOR");
     d->have_continue = game_save_tbl_have_save[GAME_SAVE_I_CONTINUE];
     if (d->have_continue) {
         oi_continue = uiobj_add_mousearea(0x3c, 0x7f, 0x104, 0x8e, MOO_KEY_UNKNOWN, -1);

@@ -144,8 +144,6 @@ static void build_key_xlat(void)
     key_xlat[SDLK_F12] = MOO_KEY_F12;
 }
 
-#include "hwsdl.c"
-
 /* -------------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
@@ -171,7 +169,6 @@ int hw_init(void)
         return 12;
     }
     SDL_EnableKeyRepeat(SDL_DEFAULT_REPEAT_DELAY, SDL_DEFAULT_REPEAT_INTERVAL);
-    SDL_EnableUNICODE(1);
     build_key_xlat();
     return 0;
 }
@@ -192,21 +189,14 @@ int hw_event_handle(void)
         switch (e.type) {
             case SDL_KEYDOWN:
                 {
-                    uint16_t c = e.key.keysym.unicode;
-                    if (((c & 0xff80) == 0) && ((c & 0x7f) != 0)) {
-                        c &= 0x7f;
-                    } else {
-                        c = 0;
-                    }
                     SDLMod smod = e.key.keysym.mod;
-                    if (!(hw_kbd_check_hotkey(e.key.keysym.sym, smod, c))) {
-                        uint32_t mod = 0;
-                        if (smod & KMOD_SHIFT) { mod |= MOO_MOD_SHIFT; }
-                        if (smod & KMOD_ALT) { mod |= MOO_MOD_ALT; }
-                        if (smod & KMOD_CTRL) { mod |= MOO_MOD_CTRL; }
-                        if (smod & KMOD_META) { mod |= MOO_MOD_META; }
-                        kbd_add_keypress(key_xlat[e.key.keysym.sym], mod, c);
-                    }
+                    mookey_t key = key_xlat[e.key.keysym.sym];
+                    uint32_t mod = 0;
+                    if (smod & KMOD_ALT) { mod |= MOO_MOD_ALT; }
+                    if (smod & KMOD_CTRL) { mod |= MOO_MOD_CTRL; }
+                    if (smod & KMOD_META) { mod |= MOO_MOD_META; }
+                    key = kbd_translate_shiftx(key, smod & KMOD_SHIFT, smod & KMOD_CAPS);
+                    kbd_add_keypress(key, mod);
                 }
                 break;
             case SDL_KEYUP:

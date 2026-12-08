@@ -893,25 +893,13 @@ void ui_starmap_clear_oi_ctrl(struct starmap_data_s *d)
 void ui_starmap_fill_oi_ctrl(struct starmap_data_s *d)
 {
     d->oi_ctrl_left = uiobj_add_inputkey(MOO_KEY_LEFT | MOO_MOD_CTRL);
-    if (MOO_KEY_LEFT != MOO_KEY_KP4) {
-        d->oi_ctrl_l2 = uiobj_add_inputkey(MOO_KEY_KP4 | MOO_MOD_CTRL);
-    }
     d->oi_ctrl_right = uiobj_add_inputkey(MOO_KEY_RIGHT | MOO_MOD_CTRL);
-    if (MOO_KEY_RIGHT != MOO_KEY_KP6) {
-        d->oi_ctrl_r2 = uiobj_add_inputkey(MOO_KEY_KP6 | MOO_MOD_CTRL);
-    }
-    d->oi_ctrl_ul = uiobj_add_inputkey(MOO_KEY_KP7 | MOO_MOD_CTRL);
-    d->oi_ctrl_ur = uiobj_add_inputkey(MOO_KEY_KP9 | MOO_MOD_CTRL);
+    d->oi_ctrl_ul = uiobj_add_inputkey(MOO_KEY_LEFTUP | MOO_MOD_CTRL);
+    d->oi_ctrl_ur = uiobj_add_inputkey(MOO_KEY_RIGHTUP | MOO_MOD_CTRL);
     d->oi_ctrl_up = uiobj_add_inputkey(MOO_KEY_UP | MOO_MOD_CTRL);
-    if (MOO_KEY_UP != MOO_KEY_KP8) {
-        d->oi_ctrl_u2 = uiobj_add_inputkey(MOO_KEY_KP8 | MOO_MOD_CTRL);
-    }
-    d->oi_ctrl_dl = uiobj_add_inputkey(MOO_KEY_KP1 | MOO_MOD_CTRL);
+    d->oi_ctrl_dl = uiobj_add_inputkey(MOO_KEY_LEFTDOWN | MOO_MOD_CTRL);
     d->oi_ctrl_down = uiobj_add_inputkey(MOO_KEY_DOWN | MOO_MOD_CTRL);
-    if (MOO_KEY_DOWN != MOO_KEY_KP2) {
-        d->oi_ctrl_d2 = uiobj_add_inputkey(MOO_KEY_KP2 | MOO_MOD_CTRL);
-    }
-    d->oi_ctrl_dr = uiobj_add_inputkey(MOO_KEY_KP3 | MOO_MOD_CTRL);
+    d->oi_ctrl_dr = uiobj_add_inputkey(MOO_KEY_RIGHTDOWN | MOO_MOD_CTRL);
 }
 
 void ui_starmap_sn0_setup(struct shipnon0_s *sn0, int sd_num, const shipcount_t *ships)
