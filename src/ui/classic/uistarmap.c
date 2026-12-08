@@ -258,12 +258,12 @@ void ui_starmap_do(struct game_s *g, player_id_t active_player)
 
     UIOBJ_CLEAR_LOCAL();
 
-    oi_alt_galaxy = uiobj_add_alt_str("galaxy");
-    oi_alt_m = uiobj_add_alt_str("m");
-    oi_alt_c = uiobj_add_alt_str("c");
-    oi_alt_p = uiobj_add_alt_str("p");
-    oi_alt_r = uiobj_add_alt_str("r");
-    oi_alt_events = uiobj_add_alt_str("events");
+    oi_alt_galaxy = uiobj_add_alt_str("GALAXY");
+    oi_alt_m = uiobj_add_alt_str("M");
+    oi_alt_c = uiobj_add_alt_str("C");
+    oi_alt_p = uiobj_add_alt_str("P");
+    oi_alt_r = uiobj_add_alt_str("R");
+    oi_alt_events = uiobj_add_alt_str("EVENTS");
 
     uiobj_set_callback_and_delay(ui_starmap_draw_cb1, &d, STARMAP_DELAY);
 

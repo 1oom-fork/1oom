@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* following enum based on SDL_keysym.h: */
+/* following enum loosely based on SDL_keysym.h: */
 /*
     SDL - Simple DirectMedia Layer
     Copyright (C) 1997-2012 Sam Lantinga
@@ -28,18 +28,39 @@
 typedef enum {
     MOO_KEY_UNKNOWN     = 0,
     MOO_KEY_FIRST       = 0,
-    MOO_KEY_RELEASE     = 1,
-    MOO_KEY_BACKSPACE   = 8,
-    MOO_KEY_TAB         = 9,
-    MOO_KEY_CLEAR       = 12,
-    MOO_KEY_RETURN      = 13,
-    MOO_KEY_PAUSE       = 19,
+    MOO_KEY_LEFT        = 1,
+    MOO_KEY_RIGHT       = 2,
+    MOO_KEY_UP          = 3,
+    MOO_KEY_DOWN        = 4,
+    MOO_KEY_PAGEUP      = 5,
+    MOO_KEY_PAGEDOWN    = 6,
+    MOO_KEY_HOME        = 7,
+    MOO_KEY_END         = 8,
+    MOO_KEY_INSERT      = 9,
+    MOO_KEY_DELETE      = 10,
+    MOO_KEY_BACKSPACE   = 11,
+    MOO_KEY_RETURN      = 12,
+    MOO_KEY_TAB         = 13,
+    MOO_KEY_F1          = 14,
+    MOO_KEY_F2          = 15,
+    MOO_KEY_F3          = 16,
+    MOO_KEY_F4          = 17,
+    MOO_KEY_F5          = 18,
+    MOO_KEY_F6          = 19,
+    MOO_KEY_F7          = 20,
+    MOO_KEY_F8          = 21,
+    MOO_KEY_F9          = 22,
+    MOO_KEY_F10         = 23,
+    MOO_KEY_F11         = 24,
+    MOO_KEY_F12         = 25,
+    MOO_KEY_CLEAR       = 26,
     MOO_KEY_ESCAPE      = 27,
     MOO_KEY_SPACE       = 32,
     MOO_KEY_EXCLAIM     = 33,
     MOO_KEY_QUOTEDBL    = 34,
     MOO_KEY_HASH        = 35,
     MOO_KEY_DOLLAR      = 36,
+    MOO_KEY_PERCENT     = 37,
     MOO_KEY_AMPERSAND   = 38,
     MOO_KEY_QUOTE       = 39,
     MOO_KEY_LEFTPAREN   = 40,
@@ -67,9 +88,32 @@ typedef enum {
     MOO_KEY_GREATER     = 62,
     MOO_KEY_QUESTION    = 63,
     MOO_KEY_AT          = 64,
-    /*
-       Skip uppercase letters
-     */
+    MOO_KEY_A           = 65,
+    MOO_KEY_B           = 66,
+    MOO_KEY_C           = 67,
+    MOO_KEY_D           = 68,
+    MOO_KEY_E           = 69,
+    MOO_KEY_F           = 70,
+    MOO_KEY_G           = 71,
+    MOO_KEY_H           = 72,
+    MOO_KEY_I           = 73,
+    MOO_KEY_J           = 74,
+    MOO_KEY_K           = 75,
+    MOO_KEY_L           = 76,
+    MOO_KEY_M           = 77,
+    MOO_KEY_N           = 78,
+    MOO_KEY_O           = 79,
+    MOO_KEY_P           = 80,
+    MOO_KEY_Q           = 81,
+    MOO_KEY_R           = 82,
+    MOO_KEY_S           = 83,
+    MOO_KEY_T           = 84,
+    MOO_KEY_U           = 85,
+    MOO_KEY_V           = 86,
+    MOO_KEY_W           = 87,
+    MOO_KEY_X           = 88,
+    MOO_KEY_Y           = 89,
+    MOO_KEY_Z           = 90,
     MOO_KEY_LEFTBRACKET = 91,
     MOO_KEY_BACKSLASH   = 92,
     MOO_KEY_RIGHTBRACKET= 93,
@@ -102,11 +146,12 @@ typedef enum {
     MOO_KEY_x           = 120,
     MOO_KEY_y           = 121,
     MOO_KEY_z           = 122,
-    MOO_KEY_DELETE      = 127,
-    /* End of ASCII mapped keysyms */
-        /*@}*/
-    /** @name Numeric keypad */
-        /*@{*/
+    MOO_KEY_LEFTBRACE   = 123,
+    MOO_KEY_BAR         = 124,
+    MOO_KEY_RIGHTBRACE  = 125,
+    MOO_KEY_TILDE       = 126,
+    MOO_KEY_PAUSE       = 127,
+
     MOO_KEY_KP0         = 128,
     MOO_KEY_KP1,
     MOO_KEY_KP2,
@@ -124,89 +169,24 @@ typedef enum {
     MOO_KEY_KP_PLUS,
     MOO_KEY_KP_ENTER,
     MOO_KEY_KP_EQUALS,
-        /*@}*/
 
-    /** @name Arrows + Home/End pad */
-        /*@{*/
-    MOO_KEY_UP,
-    MOO_KEY_DOWN,
-    MOO_KEY_RIGHT,
-    MOO_KEY_LEFT,
-    MOO_KEY_INSERT,
-    MOO_KEY_HOME,
-    MOO_KEY_END,
-    MOO_KEY_PAGEUP,
-    MOO_KEY_PAGEDOWN,
-        /*@}*/
-
-    /** @name Function keys */
-        /*@{*/
-    MOO_KEY_F1,
-    MOO_KEY_F2,
-    MOO_KEY_F3,
-    MOO_KEY_F4,
-    MOO_KEY_F5,
-    MOO_KEY_F6,
-    MOO_KEY_F7,
-    MOO_KEY_F8,
-    MOO_KEY_F9,
-    MOO_KEY_F10,
-    MOO_KEY_F11,
-    MOO_KEY_F12,
-    MOO_KEY_F13,
-    MOO_KEY_F14,
-    MOO_KEY_F15,
-        /*@}*/
-    /** @name Key state modifier keys */
-        /*@{*/
-    MOO_KEY_NUMLOCK,
-    MOO_KEY_CAPSLOCK,
-    MOO_KEY_SCROLLOCK,
-    MOO_KEY_RSHIFT,
-    MOO_KEY_LSHIFT,
-    MOO_KEY_RCTRL,
-    MOO_KEY_LCTRL,
-    MOO_KEY_RALT,
-    MOO_KEY_LALT,
-    MOO_KEY_RMETA,
-    MOO_KEY_LMETA,
-    MOO_KEY_LSUPER,     /**< Left "Windows" key */
-    MOO_KEY_RSUPER,     /**< Right "Windows" key */
-    MOO_KEY_MODE,       /**< "Alt Gr" key */
-    MOO_KEY_COMPOSE,    /**< Multi-key compose key */
-        /*@}*/
-
-    /** @name Miscellaneous function keys */
-        /*@{*/
-    MOO_KEY_HELP,
-    MOO_KEY_PRINT,
-    MOO_KEY_SYSREQ,
-    MOO_KEY_BREAK,
-    MOO_KEY_MENU,
-    MOO_KEY_POWER,  /**< Power Macintosh power key */
-    MOO_KEY_EURO,   /**< Some european keyboards */
-    MOO_KEY_UNDO,   /**< Atari keyboard has Undo */
-        /*@}*/
-
-    /* Add any other keys here */
     MOO_KEY_LAST
 } mookey_t;
 
-#define MOO_MOD_SHIFT   (1 << 16)
 #define MOO_MOD_ALT     (1 << 17)
 #define MOO_MOD_CTRL    (1 << 18)
 #define MOO_MOD_META    (1 << 19)
-#define MOO_MOD_ALL     (MOO_MOD_SHIFT | MOO_MOD_ALT | MOO_MOD_CTRL | MOO_MOD_META)
+#define MOO_MOD_ALL     (MOO_MOD_ALT | MOO_MOD_CTRL | MOO_MOD_META)
 
 #define KBD_GET_KEY(_k_)    ((mookey_t)((_k_) & 0xff))
-#define KBD_GET_CHAR(_k_)   ((char)(((_k_) >> 8) & 0xff))
+#define KBD_GET_CHAR(_k_)   ((char)((_k_) & 0xff))
 #define KBD_GET_MOD(_k_)   ((_k_) & MOO_MOD_ALL)
 #define KBD_GET_KEYMOD(_k_) ((_k_) & (MOO_MOD_ALL | 0xff))
-#define KBD_MOD_ONLY_SHIFT(_k_) (KBD_GET_MOD(_k_) == MOO_MOD_SHIFT)
 #define KBD_MOD_ONLY_CTRL(_k_)  (KBD_GET_MOD(_k_) == MOO_MOD_CTRL)
-#define KBD_MOD_ONLY_ALT(_k_)   ((((_k_) & (MOO_MOD_ALT | MOO_MOD_META)) != 0) && (((_k_) & (MOO_MOD_SHIFT | MOO_MOD_CTRL)) == 0))
+#define KBD_MOD_ONLY_ALT(_k_)   (KBD_GET_MOD(_k_) == MOO_MOD_ALT)
 
-extern void kbd_add_keypress(mookey_t key, uint32_t mod, char c);
+extern mookey_t kbd_translate_shiftx(mookey_t key, bool shift, bool caps);
+extern void kbd_add_keypress(mookey_t key, uint32_t mod);
 extern bool kbd_have_keypress(void);
 extern uint32_t kbd_get_keypress(void);
 
