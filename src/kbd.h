@@ -28,7 +28,6 @@
 typedef enum {
     MOO_KEY_UNKNOWN     = 0,
     MOO_KEY_FIRST       = 0,
-    MOO_KEY_RELEASE     = 1,
     MOO_KEY_BACKSPACE   = 8,
     MOO_KEY_TAB         = 9,
     MOO_KEY_CLEAR       = 12,
@@ -153,39 +152,6 @@ typedef enum {
     MOO_KEY_F10,
     MOO_KEY_F11,
     MOO_KEY_F12,
-    MOO_KEY_F13,
-    MOO_KEY_F14,
-    MOO_KEY_F15,
-        /*@}*/
-    /** @name Key state modifier keys */
-        /*@{*/
-    MOO_KEY_NUMLOCK,
-    MOO_KEY_CAPSLOCK,
-    MOO_KEY_SCROLLOCK,
-    MOO_KEY_RSHIFT,
-    MOO_KEY_LSHIFT,
-    MOO_KEY_RCTRL,
-    MOO_KEY_LCTRL,
-    MOO_KEY_RALT,
-    MOO_KEY_LALT,
-    MOO_KEY_RMETA,
-    MOO_KEY_LMETA,
-    MOO_KEY_LSUPER,     /**< Left "Windows" key */
-    MOO_KEY_RSUPER,     /**< Right "Windows" key */
-    MOO_KEY_MODE,       /**< "Alt Gr" key */
-    MOO_KEY_COMPOSE,    /**< Multi-key compose key */
-        /*@}*/
-
-    /** @name Miscellaneous function keys */
-        /*@{*/
-    MOO_KEY_HELP,
-    MOO_KEY_PRINT,
-    MOO_KEY_SYSREQ,
-    MOO_KEY_BREAK,
-    MOO_KEY_MENU,
-    MOO_KEY_POWER,  /**< Power Macintosh power key */
-    MOO_KEY_EURO,   /**< Some european keyboards */
-    MOO_KEY_UNDO,   /**< Atari keyboard has Undo */
         /*@}*/
 
     /* Add any other keys here */
