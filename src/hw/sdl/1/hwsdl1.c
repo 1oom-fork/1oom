@@ -142,32 +142,6 @@ static void build_key_xlat(void)
     key_xlat[SDLK_F10] = MOO_KEY_F10;
     key_xlat[SDLK_F11] = MOO_KEY_F11;
     key_xlat[SDLK_F12] = MOO_KEY_F12;
-    key_xlat[SDLK_F13] = MOO_KEY_F13;
-    key_xlat[SDLK_F14] = MOO_KEY_F14;
-    key_xlat[SDLK_F15] = MOO_KEY_F15;
-    key_xlat[SDLK_NUMLOCK] = MOO_KEY_NUMLOCK;
-    key_xlat[SDLK_CAPSLOCK] = MOO_KEY_CAPSLOCK;
-    key_xlat[SDLK_SCROLLOCK] = MOO_KEY_SCROLLOCK;
-    key_xlat[SDLK_RSHIFT] = MOO_KEY_RSHIFT;
-    key_xlat[SDLK_LSHIFT] = MOO_KEY_LSHIFT;
-    key_xlat[SDLK_RCTRL] = MOO_KEY_RCTRL;
-    key_xlat[SDLK_LCTRL] = MOO_KEY_LCTRL;
-    key_xlat[SDLK_RALT] = MOO_KEY_RALT;
-    key_xlat[SDLK_LALT] = MOO_KEY_LALT;
-    key_xlat[SDLK_RMETA] = MOO_KEY_RMETA;
-    key_xlat[SDLK_LMETA] = MOO_KEY_LMETA;
-    key_xlat[SDLK_LSUPER] = MOO_KEY_LSUPER;
-    key_xlat[SDLK_RSUPER] = MOO_KEY_RSUPER;
-    key_xlat[SDLK_MODE] = MOO_KEY_MODE;
-    key_xlat[SDLK_COMPOSE] = MOO_KEY_COMPOSE;
-    key_xlat[SDLK_HELP] = MOO_KEY_HELP;
-    key_xlat[SDLK_PRINT] = MOO_KEY_PRINT;
-    key_xlat[SDLK_SYSREQ] = MOO_KEY_SYSREQ;
-    key_xlat[SDLK_BREAK] = MOO_KEY_BREAK;
-    key_xlat[SDLK_MENU] = MOO_KEY_MENU;
-    key_xlat[SDLK_POWER] = MOO_KEY_POWER;
-    key_xlat[SDLK_EURO] = MOO_KEY_EURO;
-    key_xlat[SDLK_UNDO] = MOO_KEY_UNDO;
 }
 
 #include "hwsdl.c"
