@@ -32,7 +32,6 @@ static int sfx_playing;
 struct mus_s {
     mus_type_t type;
     Mix_Music *music;
-    Mix_MusicType sdlmtype;
     uint8_t *buf;   /* WAV music files need the data to be kept */
     bool loops;
 };
@@ -199,19 +198,16 @@ int hw_audio_music_init(int mus_index, const uint8_t *data_in, uint32_t len_in)
             break;
     }
 
-    m->sdlmtype = mus_type_to_sdlm(m->type);
-
     if (m->type == MUS_TYPE_UNKNOWN) {
         log_error("SDLA: failed to init music %i\n", mus_index);
         return -1;
     }
 
-    m->music = Mix_LoadMUSType_RW(SDL_RWFromMem(data, len), m->sdlmtype, 0);
+    m->music = Mix_LoadMUSType_RW(SDL_RWFromMem(data, len), mus_type_to_sdlm(m->type), 0);
     lib_free(buf);
     if (!m->music) {
         log_error("SDLA: Mix_LoadMUSType_RW failed on music %i (type %i)\n", mus_index, m->type);
         m->type = MUS_TYPE_UNKNOWN;
-        m->sdlmtype = MUS_NONE;
         return -1;
     }
 
@@ -233,7 +229,6 @@ void hw_audio_music_release(int mus_index)
             mustbl[mus_index].buf = NULL;
         }
         mustbl[mus_index].type = MUS_TYPE_UNKNOWN;
-        mustbl[mus_index].sdlmtype = MUS_NONE;
     }
 }
 
