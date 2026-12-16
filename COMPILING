@@ -70,48 +70,10 @@ You are now ready to configure and build 1oom as described in Section 3.
 
 To compile 1oom, you need a GNU build environment.
 
-2.2.1. Compiling with MinGW
-----------------------------
-
-Note: This method is deprecated. Follow 2.2.2 if you want FluidSynth support.
-
-Download and install mingw-get-setup.exe from: https://osdn.net/projects/mingw/releases/
-
-This will install a graphical package manager. Ensure that you have the latest autoconf,
-automake and make versions available and also MSYS.
-
-Download the SDL2 development libarary for MinGW from:
-    https://github.com/libsdl-org/SDL/releases
-
-Download the SDL2 mixer development library for MinGW from:
-    https://github.com/libsdl-org/SDL_mixer/releases
-
-Then unzip the two archives you downloaded.
-
-Then, run:
-    C:\MinGW\msys\1.0\msys.bat
-
-which gives you a UNIX-style command prompt with the correct PATHs already configured.
-
-Then, go to the directory where you extracted SDL2 and enter:
-    make native
-
-Do the same for SDL2 Mixer.
-
-You are now ready to configure and build 1oom as described in Section 3. When
-running configure, pass the following options:
-    ../configure --disable-hwalleg4
-
-To run 1oom, place the *32-bit* versions of SDL2.dll and SDL2_mixer.dll in the
-same directory as the binary.
-
-2.2.2. Compiling with MSYS2
-----------------------------
-
 https://kilgoretroutmaskreplicant.gitlab.io/plain-html/howto_build_windows.html
 
-For Windows 7, you can download the old version of MSYS2 here:
-    https://github.com/msys2/msys2-installer/releases/tag/2022-10-28
+For Windows 7, using a cross‑compiler under Linux with tools from November 2022
+is becoming the preferred method.
 
 Note: Add the --enable-static flag for static build when you run ./configure.
 
