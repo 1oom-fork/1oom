@@ -201,6 +201,8 @@ int hw_early_init(void)
 int hw_init(void)
 {
     log_message("SDL_Init: ");
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+    SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
         log_message("FAILED\n");
         log_error("Failed to initialize video: %s\n", SDL_GetError());
@@ -268,6 +270,21 @@ int hw_event_handle(void)
             case SDL_MOUSEBUTTONDOWN:
             case SDL_MOUSEBUTTONUP:
                 hw_mouse_button((int)(e.button.button), (e.button.state == SDL_PRESSED));
+                break;
+            case SDL_FINGERDOWN:
+            case SDL_FINGERMOTION:
+                {
+                    int x, y;
+                    x = e.tfinger.x * MOUSE_SCREEN_W;
+                    y = e.tfinger.y * MOUSE_SCREEN_H;
+                    mouse_set_xy_from_hw((int)x, (int)y);
+                    if (e.type == SDL_FINGERDOWN) {
+                        hw_mouse_button(SDL_BUTTON_LEFT, true);
+                    }
+                }
+                break;
+            case SDL_FINGERUP:
+                hw_mouse_button(SDL_BUTTON_LEFT, false);
                 break;
             case SDL_QUIT:
                 exit(EXIT_SUCCESS);
