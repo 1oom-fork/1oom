@@ -70,6 +70,8 @@ static int os_make_path(const char *path)
 
 #ifdef IS_WINDOWS
 const char *idstr_os = "win32";
+#elif defined(IS_ANDROID)
+const char *idstr_os = "android";
 #elif defined(__MORPHOS__)
 const char *idstr_os = "morphos";
 #else
@@ -152,6 +154,9 @@ const char **os_get_paths_data(void)
         }
         all_data_paths[i++] = lib_stralloc("/usr/share/1oom");
         all_data_paths[i++] = lib_stralloc("/usr/local/share/1oom");
+#endif
+#ifdef IS_ANDROID
+        all_data_paths[i++] = lib_stralloc("/storage/emulated/0/Games/1oom");
 #endif
 #ifdef __MORPHOS__
         all_data_paths[i++] = lib_stralloc("PROGDIR:data");

@@ -115,6 +115,9 @@ mookey_t kbd_translate_shiftx(mookey_t key, bool shift, bool caps)
         case MOO_KEY_KP_EQUALS:
             key = MOO_KEY_EQUALS;
             break;
+        case MOO_KEY_AC_BACK:
+            key = MOO_KEY_ESCAPE;
+            break;
         default:
             key = MOO_KEY_UNKNOWN;
             break;

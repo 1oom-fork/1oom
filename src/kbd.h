@@ -174,6 +174,8 @@ typedef enum {
     MOO_KEY_KP_ENTER,
     MOO_KEY_KP_EQUALS,
 
+    MOO_KEY_AC_BACK,
+
     MOO_KEY_LAST
 } mookey_t;
 
