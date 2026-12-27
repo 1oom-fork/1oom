@@ -75,6 +75,18 @@ if test x"$is_win32" != "xyes"; then
     fi
 fi
 
+dnl - check for android
+
+if test x"${host_os#linux-android}" != x"$host_os"; then
+    AC_DEFINE(IS_ANDROID,, [Compiling for Android])
+    AM_CONDITIONAL(BUILD_AS_LIB, true)
+    build_as_lib=yes
+    CFLAGS="$CFLAGS -fPIC"
+else
+    AM_CONDITIONAL(BUILD_AS_LIB, false)
+    build_as_lib=no
+fi
+
 
 dnl - optional features
 

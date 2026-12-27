@@ -70,6 +70,8 @@ static int os_make_path(const char *path)
 
 #ifdef IS_WINDOWS
 const char *idstr_os = "win32";
+#elif defined(IS_ANDROID)
+const char *idstr_os = "android";
 #elif defined(__MORPHOS__)
 const char *idstr_os = "morphos";
 #else

@@ -1,3 +1,4 @@
+if !BUILD_AS_LIB
 bin_PROGRAMS =
 if COMPILE_UICMDLINE
 bin_PROGRAMS += 1oom_cmdline
@@ -13,6 +14,7 @@ if COMPILE_TOOLS
 bin_PROGRAMS += 1oom_pbxmake 1oom_saveconv
 if COMPILE_TOOLS_SDL1
 bin_PROGRAMS += 1oom_lbxview_sdl1
+endif
 endif
 endif
 
