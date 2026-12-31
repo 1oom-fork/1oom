@@ -223,6 +223,9 @@ int hw_init(void)
         }
     }
     build_key_xlat();
+#ifdef IS_ANDROID
+    hw_mouse_enabled = true;
+#endif
     return 0;
 }
 

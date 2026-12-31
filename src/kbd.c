@@ -128,6 +128,7 @@ mookey_t kbd_translate_shiftx(mookey_t key, bool shift, bool caps)
 
 void kbd_add_keypress(mookey_t key, uint32_t mod)
 {
+#ifndef IS_ANDROID
     if ((mod & MOO_MOD_CTRL) && !(mod & MOO_MOD_ALT)) {
         if (key == MOO_KEY_F10) {
             hw_mouse_toggle_grab();
@@ -157,6 +158,7 @@ void kbd_add_keypress(mookey_t key, uint32_t mod)
             return;
         }
     }
+#endif
     if (key == MOO_KEY_UNKNOWN) {
         return;
     }
