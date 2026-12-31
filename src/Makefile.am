@@ -118,6 +118,15 @@ hwsdl2_lib = $(top_builddir)/src/hw/sdl2/libhwsdl2.a
 1oom_saveconv_LDADD = $(1oom_saveconv_libs)
 1oom_saveconv_DEPENDENCIES = $(1oom_saveconv_libs)
 
+if BUILD_AS_LIB
+noinst_PROGRAMS = libmain.so
+libmain_so_SOURCES = $(audio_sources) $(gui_sources) $(util_sources)
+libmain_so_LDFLAGS = -shared -Wl,-soname,libmain.so -Wl,--no-undefined
+libmain_so_LDADD = $(1oom_classic_sdl2_libs) @HW_SDL2_LIBS@ @EXTRA_SDL2_LIBS@ @SAMPLERATE_LIBS@
+libmain_so_DEPENDENCIES = $(1oom_classic_sdl2_libs)
+endif
+
+
 .PHONY: libui libhw libgame libgamemain
 
 libhw:

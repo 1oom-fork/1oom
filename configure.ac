@@ -386,6 +386,10 @@ if test x"$enable_hwsdl2" != "xno"; then
             [AC_MSG_RESULT(yes); have_sdl2main=yes],
             [AC_MSG_RESULT(no); HW_SDL2_LIBS="$old_sdl_libs"])
         LIBS="$old_LIBS"
+        if test x"$build_as_lib" = "xyes"; then
+            HW_SDL2_LIBS="$old_sdl_libs"
+            have_sdl2main=yes
+        fi
 
         if test x"$have_sdl2main" = "xyes"; then
             AC_DEFINE(HAVE_SDL2MAIN,,[Enable SDL2main replacement])
