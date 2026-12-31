@@ -1,5 +1,7 @@
 This version of the game is no longer in development. Check out the vanilla branch to get an idea of ​​the latest engine version.
 
+Attention! Recently, dozens of critical errors were discovered in version 1.11.9. They were fixed only in the vanilla version. Forks based on version 1.11.9 contain non‑functional code. Most of these forks were created using artificial intelligence, and none of the authors can guarantee the security of the code. Please be vigilant and do not download such applications to devices containing confidential information.
+
 1oom
 ====
 
