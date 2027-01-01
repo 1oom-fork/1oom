@@ -27,6 +27,9 @@ const struct cmdline_options_s ui_cmdline_options[] = {
     { "-uinodelay", 0,
       options_disable_bool_var, (void *)&ui_delay_enabled,
       NULL, "Disable UI delay" },
+    { "-uifixandroid", 0,
+      options_enable_bool_var, (void *)&ui_fix_android,
+      NULL, "Fix Android (UI)" },
     { "-uifixbugs", 0,
       options_enable_bool_var, (void *)&ui_fix_bugs,
       NULL, "Fix UI bugs" },
@@ -42,6 +45,11 @@ const char *idstr_ui = "classic";
 
 struct ui_data_s ui_data = { 0 };
 
+#ifdef IS_ANDROID
+bool ui_fix_android = true;
+#else
+bool ui_fix_android = false;
+#endif
 bool ui_fix_bugs = false;
 bool ui_fix_qol = false;
 
@@ -296,6 +304,9 @@ int ui_init(void)
 int ui_late_init(void)
 {
     ui_enable_unofficial_1_3a();
+    if (ui_fix_android) {
+        ui_enable_fix_android();
+    }
     if (ui_fix_bugs) {
         ui_enable_fix_bugs();
     }

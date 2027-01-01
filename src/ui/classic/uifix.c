@@ -47,6 +47,12 @@ void ui_enable_unofficial_1_3a(void)
     ui_qol_starmap_no_qmark_cursor = true;
 }
 
+void ui_enable_fix_android(void)
+{
+    ui_qol_design_no_overlap = true;
+    ui_qol_extra_buttons = true;
+}
+
 void ui_enable_fix_bugs(void)
 {
     ui_fix_cursor_nav_offset = true;

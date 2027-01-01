@@ -73,6 +73,7 @@ extern bool ui_qol_starmap_planet_pic;
 extern bool ui_qol_gmap_scroll;
 
 extern void ui_enable_unofficial_1_3a(void);
+extern void ui_enable_fix_android(void);
 extern void ui_enable_fix_bugs(void);
 extern void ui_enable_fix_qol(void);
 
