@@ -1,0 +1,290 @@
+plugins {
+    id 'com.android.application'
+}
+
+import java.nio.file.Files
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+def minApi = (project.findProperty('android.minSdk') ?: '21') as int
+def compileApi = (project.findProperty('android.compileSdk') ?: '34') as int
+def targetApi = (project.findProperty('android.targetSdk') ?: '34') as int
+def abis = (project.findProperty('android.abis') ?: 'arm64-v8a,armeabi-v7a').split(',')*.trim().findAll { !it.isEmpty() }
+def sdl2Version = project.findProperty('sdl2.version') ?: '2.32.4'
+def sdl2MixerVersion = project.findProperty('sdl2.mixer.version') ?: '2.8.0'
+def wantedNdkVersion = project.findProperty('android.ndkVersion') ?: '28.0.13004108'
+
+def sdkDir = localProps.getProperty('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+if (!sdkDir) {
+    throw new GradleException('Android SDK not found: set sdk.dir in local.properties or ANDROID_HOME')
+}
+
+def ndkDir = localProps.getProperty('ndk.dir') ?: System.getenv('ANDROID_NDK_HOME')
+if (!ndkDir || !file(ndkDir).isDirectory()) {
+    def candidates = []
+    def sdkNdk = file("${sdkDir}/ndk/${wantedNdkVersion}")
+    if (sdkNdk.isDirectory()) {
+        candidates << sdkNdk
+    }
+    ['/usr/lib/android-sdk/ndk', "${sdkDir}/ndk"].each { root ->
+        def d = file(root)
+        if (d.isDirectory()) {
+            candidates.addAll(d.listFiles().findAll { it.isDirectory() }.sort().reverse())
+        }
+    }
+    ndkDir = candidates.isEmpty() ? null : candidates.first().absolutePath
+}
+if (!ndkDir || !file(ndkDir).isDirectory()) {
+    throw new GradleException('Android NDK not found: set ndk.dir in local.properties or ANDROID_NDK_HOME')
+}
+
+def ndkHostTag = project.findProperty('ndk.hostTag') ?: 'linux-x86_64'
+def toolchainBin = file("${ndkDir}/toolchains/llvm/prebuilt/${ndkHostTag}/bin")
+
+def thirdPartyDir = file("${buildDir}/third_party")
+def downloadsDir = file("${buildDir}/downloads")
+
+def resolveSdlSource = { String name, String version, String propertyName ->
+    def override = localProps.getProperty(propertyName) ?: project.findProperty(propertyName)
+    if (override) {
+        def dir = file(override)
+        if (!dir.isDirectory()) {
+            throw new GradleException("${propertyName} is not a directory: ${dir}")
+        }
+        return dir
+    }
+    return file("${thirdPartyDir}/${name}-${version}")
+}
+
+def sdl2Src = resolveSdlSource('SDL2', sdl2Version, 'sdl2.dir')
+def sdl2MixerSrc = resolveSdlSource('SDL2_mixer', sdl2MixerVersion, 'sdl2.mixer.dir')
+
+def downloadArchive = { String fileName, List<String> urls ->
+    def archive = file("${downloadsDir}/${fileName}")
+    downloadsDir.mkdirs()
+    if (archive.exists() && archive.length() > 100000) {
+        return archive
+    }
+    def errors = []
+    for (String url : urls) {
+        try {
+            new URL(url).withInputStream { ins ->
+                archive.withOutputStream { it << ins }
+            }
+            if (archive.length() > 100000) {
+                return archive
+            }
+        } catch (Exception e) {
+            errors << "${url}: ${e.message}"
+        }
+    }
+    throw new GradleException("Failed to download ${fileName}: ${errors.join('; ')}")
+}
+
+tasks.register('downloadSdl2') {
+    outputs.dir(sdl2Src)
+    onlyIf { !sdl2Src.isDirectory() }
+    doLast {
+        def archive = downloadArchive("SDL2-${sdl2Version}.tar.gz", [
+            "https://github.com/libsdl-org/SDL/releases/download/release-${sdl2Version}/SDL2-${sdl2Version}.tar.gz",
+            "https://www.libsdl.org/release/SDL2-${sdl2Version}.tar.gz"
+        ])
+        thirdPartyDir.mkdirs()
+        exec {
+            commandLine 'tar', '-xzf', archive.absolutePath, '-C', thirdPartyDir.absolutePath
+        }
+    }
+}
+
+tasks.register('downloadSdl2Mixer') {
+    outputs.dir(sdl2MixerSrc)
+    onlyIf { !sdl2MixerSrc.isDirectory() }
+    doLast {
+        def archive = downloadArchive("SDL2_mixer-${sdl2MixerVersion}.tar.gz", [
+            "https://github.com/libsdl-org/SDL_mixer/releases/download/release-${sdl2MixerVersion}/SDL2_mixer-${sdl2MixerVersion}.tar.gz",
+            "https://www.libsdl.org/projects/SDL_mixer/release/SDL2_mixer-${sdl2MixerVersion}.tar.gz"
+        ])
+        thirdPartyDir.mkdirs()
+        exec {
+            commandLine 'tar', '-xzf', archive.absolutePath, '-C', thirdPartyDir.absolutePath
+        }
+    }
+}
+
+tasks.register('autoreconf', Exec) {
+    workingDir rootDir
+    commandLine 'autoreconf', '-fi'
+    inputs.file(rootProject.file('configure.ac'))
+    inputs.file(rootProject.file('Makefile.am'))
+    inputs.file(rootProject.file('src/Makefile.am'))
+    outputs.file(rootProject.file('configure'))
+    onlyIf {
+        def configure = rootProject.file('configure')
+        !configure.exists() || configure.lastModified() < rootProject.file('configure.ac').lastModified()
+    }
+}
+
+def ndkProject = file("${buildDir}/ndk-project")
+def jniDir = file("${ndkProject}/jni")
+
+tasks.register('prepareNdkProject') {
+    dependsOn 'downloadSdl2', 'downloadSdl2Mixer'
+    outputs.dir(jniDir)
+    outputs.dir(file("${ndkProject}/stage/include"))
+    doLast {
+        jniDir.mkdirs()
+        ['SDL2': sdl2Src, 'SDL2_mixer': sdl2MixerSrc].each { name, src ->
+            def link = file("${jniDir}/${name}")
+            Files.deleteIfExists(link.toPath())
+            Files.createSymbolicLink(link.toPath(), src.absoluteFile.toPath())
+        }
+        file("${jniDir}/Android.mk").text = """ROOT_JNI_PATH := \$(call my-dir)
+include \$(ROOT_JNI_PATH)/SDL2/Android.mk
+include \$(ROOT_JNI_PATH)/SDL2_mixer/Android.mk
+"""
+        file("${jniDir}/Application.mk").text = """APP_PLATFORM := android-${minApi}
+APP_ABI := ${abis.join(' ')}
+APP_STL := c++_static
+APP_OPTIM := release
+"""
+        def stageInclude = file("${ndkProject}/stage/include/SDL2")
+        delete stageInclude
+        copy {
+            from("${sdl2Src.absolutePath}/include") { include '*.h' }
+            from("${sdl2MixerSrc.absolutePath}/include") { include '*.h' }
+            into stageInclude
+        }
+    }
+}
+
+tasks.register('buildSdlLibraries', Exec) {
+    dependsOn 'prepareNdkProject'
+    commandLine file("${ndkDir}/ndk-build").absolutePath,
+        "NDK_PROJECT_PATH=${ndkProject.absolutePath}",
+        "APP_BUILD_SCRIPT=${jniDir.absolutePath}/Android.mk",
+        "NDK_APPLICATION_MK=${jniDir.absolutePath}/Application.mk",
+        'SUPPORT_WAVPACK=false',
+        'SUPPORT_MID_TIMIDITY=true',
+        "-j${Runtime.runtime.availableProcessors()}"
+    inputs.dir(jniDir)
+    outputs.dir(file("${ndkProject}/libs"))
+}
+
+def abiConfig = [
+    'arm64-v8a':   [host: 'aarch64-linux-android', clang: 'aarch64-linux-android'],
+    'armeabi-v7a': [host: 'arm-linux-android',     clang: 'armv7a-linux-androideabi'],
+    'x86_64':      [host: 'x86_64-linux-android',  clang: 'x86_64-linux-android'],
+    'x86':         [host: 'i686-linux-android',    clang: 'i686-linux-android']
+]
+
+def jniLibsOut = file("${buildDir}/jniLibs")
+def copyTasks = []
+
+abis.each { abi ->
+    def cfg = abiConfig[abi]
+    if (!cfg) {
+        throw new GradleException("Unsupported ABI: ${abi}")
+    }
+    def safeAbi = abi.replace('-', '_')
+    def outDir = file("${buildDir}/autotools/${abi}")
+    def libsDir = file("${ndkProject}/libs/${abi}")
+
+    def configureTask = tasks.register("configure1oom_${safeAbi}", Exec) {
+        dependsOn 'autoreconf', 'buildSdlLibraries'
+        workingDir outDir
+        commandLine rootProject.file('configure').absolutePath,
+            "--host=${cfg.host}",
+            '--without-samplerate',
+            '--disable-hwsdl1',
+            '--disable-hwalleg4',
+            '--disable-hwx11',
+            '--disable-tools',
+            "CC=${toolchainBin}/${cfg.clang}${minApi}-clang",
+            "AR=${toolchainBin}/llvm-ar",
+            "RANLIB=${toolchainBin}/llvm-ranlib",
+            "STRIP=${toolchainBin}/llvm-strip",
+            'CFLAGS=-O3 -fPIC',
+            "SDL2_CFLAGS=-I${ndkProject.absolutePath}/stage/include",
+            "SDL2_LIBS=-L${libsDir.absolutePath} -lSDL2",
+            "SDL2MIXER_LIBS=-L${libsDir.absolutePath} -lSDL2_mixer"
+        inputs.file(rootProject.file('configure.ac'))
+        outputs.file(file("${outDir}/config.status"))
+        doFirst {
+            outDir.mkdirs()
+        }
+    }
+
+    def makeTask = tasks.register("make1oom_${safeAbi}", Exec) {
+        dependsOn configureTask
+        workingDir outDir
+        commandLine 'make', '-j', String.valueOf(Runtime.runtime.availableProcessors())
+        inputs.dir(rootProject.file('src'))
+        outputs.file(file("${outDir}/src/libmain.so"))
+    }
+
+    def copyTask = tasks.register("copyLibs_${safeAbi}", Copy) {
+        dependsOn makeTask
+        from(file("${outDir}/src/libmain.so"))
+        from(libsDir) {
+            include 'libSDL2.so', 'libSDL2_mixer.so'
+        }
+        into file("${jniLibsOut}/${abi}")
+    }
+    copyTasks << copyTask
+}
+
+tasks.register('nativeBuild') {
+    dependsOn copyTasks
+}
+
+android {
+    namespace 'org.vanilla1oom'
+    compileSdk compileApi
+    ndkPath ndkDir
+
+    defaultConfig {
+        applicationId 'org.vanilla1oom'
+        minSdk minApi
+        targetSdk targetApi
+        versionCode 3
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            java.srcDir "${sdl2Src.absolutePath}/android-project/app/src/main/java"
+            jniLibs.srcDir jniLibsOut
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'nativeBuild'
+}
+
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('JniLibFolders') }.configureEach {
+    dependsOn 'nativeBuild'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn 'downloadSdl2', 'downloadSdl2Mixer'
+}
